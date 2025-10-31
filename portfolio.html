@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Developer Portfolio</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<style>
+body{font-family:'Poppins',sans-serif;background:#f4f6fa;scroll-behavior:smooth}
+header{background:linear-gradient(90deg,#0d6efd,#00aaff);color:#fff;padding:50px 0;text-align:center;border-radius:0 0 40px 40px}
+nav.navbar{box-shadow:0 3px 10px rgba(0,0,0,0.1)}
+section{padding:60px 0}
+h2{text-align:center;margin-bottom:30px;font-weight:600}
+.card{border:none;border-radius:15px;box-shadow:0 4px 15px rgba(0,0,0,0.1);transition:transform 0.3s ease}
+.card:hover{transform:translateY(-8px);box-shadow:0 8px 25px rgba(0,0,0,0.2)}
+footer{text-align:center;padding:20px;background:#212529;color:#fff;border-radius:20px 20px 0 0}
+#greeting{font-size:1.2rem;font-weight:500;margin-top:10px}
+#clock{font-weight:600;font-size:1.1rem;color:#fff;margin-top:5px}
+</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+<div class="container">
+<a class="navbar-brand fw-bold" href="#home">MyPortfolio</a>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="navbarNav">
+<ul class="navbar-nav ms-auto">
+<li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+<li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+<li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+</ul>
+</div>
+</div>
+</nav>
+<header id="home">
+<h1>Hi, I'm a Web Developer</h1>
+<p id="greeting"></p>
+<p id="clock"></p>
+</header>
+<section id="about" class="container">
+<h2>About Me</h2>
+<div class="row align-items-center">
+<div class="col-md-6">
+<p>I am passionate about creating clean, responsive web applications using modern technologies. My goal is to deliver beautiful, user-friendly interfaces that work on all devices.</p>
+</div>
+<div class="col-md-6 text-center">
+<img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=400" class="rounded-circle shadow" width="200" height="200">
+</div>
+</div>
+</section>
+<section id="projects" class="bg-light">
+<div class="container">
+<h2>Projects</h2>
+<div class="row" id="projectContainer"></div>
+</div>
+</section>
+<section id="contact" class="container">
+<h2>Contact</h2>
+<div class="row justify-content-center">
+<div class="col-md-6">
+<div class="card p-4">
+<form id="contactForm">
+<div class="mb-3"><input type="text" class="form-control" placeholder="Your Name" required></div>
+<div class="mb-3"><input type="email" class="form-control" placeholder="Your Email" required></div>
+<div class="mb-3"><textarea class="form-control" rows="3" placeholder="Message" required></textarea></div>
+<button type="submit" class="btn btn-primary w-100">Send</button>
+</form>
+</div>
+</div>
+</div>
+</section>
+<footer>© 2025 My Portfolio | Built with HTML5, CSS3, JS, jQuery & Bootstrap</footer>
+
+<div class="modal fade" id="projectModal" tabindex="-1">
+<div class="modal-dialog modal-dialog-centered modal-lg">
+<div class="modal-content">
+<div class="modal-header">
+<h5 class="modal-title">Project Details</h5>
+<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body" id="modalBody"></div>
+</div>
+</div>
+</div>
+
+<script>
+const projects=[{title:"Portfolio Website",desc:"A personal portfolio showcasing skills and works.",img:"https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800"},{title:"E-commerce App",desc:"Responsive web store with cart and checkout.",img:"https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800"},{title:"Chat Application",desc:"Real-time chat using WebSocket technology.",img:"https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800"}];
+function loadProjects(){const c=$("#projectContainer");projects.forEach(p=>{const card=`<div class='col-md-4 mb-4'><div class='card'><img src='${p.img}' class='card-img-top'><div class='card-body'><h5>${p.title}</h5><p>${p.desc}</p><button class='btn btn-outline-primary view-btn' data-title='${p.title}' data-desc='${p.desc}' data-img='${p.img}'>View</button></div></div></div>`;c.append(card)})}
+function updateClock(){const now=new Date();const h=now.getHours();const m=now.getMinutes().toString().padStart(2,'0');$("#clock").text(`Time: ${h}:${m}`);let g="";if(h<12)g="Good Morning ☀️";else if(h<18)g="Good Afternoon 🌤️";else g="Good Evening 🌙";$("#greeting").text(g)}
+$(document).ready(function(){loadProjects();updateClock();setInterval(updateClock,60000);$(".nav-link").on("click",function(e){e.preventDefault();$("html,body").animate({scrollTop:$($(this).attr("href")).offset().top-70},600)});$(document).on("click",".view-btn",function(){const t=$(this).data("title"),d=$(this).data("desc"),i=$(this).data("img");$("#modalBody").html(`<img src='${i}' class='img-fluid rounded mb-3'><h4>${t}</h4><p>${d}</p>`);new bootstrap.Modal($("#projectModal")).show()});$("#contactForm").on("submit",function(e){e.preventDefault();alert("Message sent successfully!")})});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
