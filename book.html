@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Booking Webpage</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+ 
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f7fc;
+      scroll-behavior: smooth;
+    }
+
+    header {
+      background-color: #007bff;
+      color: #fff;
+      text-align: center;
+      padding: 20px 0;
+      border-radius: 0 0 20px 20px;
+    }
+
+    header h2 {
+      margin: 0;
+    }
+
+    .search-form {
+      background-color: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      margin-top: 30px;
+    }
+
+    .destination-card {
+      position: relative;
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+
+    .destination-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .destination-card img {
+      border-radius: 12px 12px 0 0;
+      height: 180px;
+      object-fit: cover;
+      width: 100%;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      margin-top: 40px;
+      color: #555;
+      background-color: #e9ecef;
+      border-radius: 10px 10px 0 0;
+    }
+
+    @media (max-width: 768px) {
+      header h2 {
+        font-size: 1.4rem;
+      }
+      .destination-card img {
+        height: 150px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h2>Explore the World - Travel Booking</h2>
+  </header>
+
+  <div class="container mt-4">
+    
+    <section class="search-form">
+      <h5 class="mb-3">Search Your Next Adventure</h5>
+      <form id="bookingForm">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label for="destination" class="form-label">Destination</label>
+            <input type="text" id="destination" class="form-control" list="destinations" placeholder="Type or select a place" autocomplete="on" required />
+            <datalist id="destinations">
+              <option value="Paris">
+              <option value="New York">
+              <option value="Tokyo">
+              <option value="Maldives">
+              <option value="London">
+            </datalist>
+          </div>
+          <div class="col-md-4">
+            <label for="travelDate" class="form-label">Travel Date</label>
+            <input type="date" id="travelDate" class="form-control" required />
+          </div>
+          <div class="col-md-4">
+            <label for="budgetRange" class="form-label">Budget Range ($)</label>
+            <input type="range" id="budgetRange" class="form-range" min="500" max="5000" step="100" />
+            <span id="budgetValue">2500</span>
+          </div>
+        </div>
+
+        <div class="text-center mt-3">
+          <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+      </form>
+    </section>
+
+    
+    <section id="destinationsSection" class="mt-5">
+      <h4 class="text-center mb-4">Popular Destinations</h4>
+      <input type="text" id="searchFilter" class="form-control mb-4" placeholder="🔍 Filter destinations..." />
+
+      <div class="row" id="destinationCards">
+        
+      </div>
+    </section>
+  </div>
+
+  
+  <div class="modal fade" id="destinationModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Destination Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="destinationDetails"></div>
+        <div class="modal-footer">
+          <button class="btn btn-success">Book Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <script>
+    
+    const destinations = [
+      {
+        name: "Paris",
+        country: "France",
+        price: 3500,
+        description: "Experience the romantic charm of Paris, the City of Lights, with its art, culture, and cuisine.",
+        image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800"
+      },
+      {
+        name: "Tokyo",
+        country: "Japan",
+        price: 3000,
+        description: "A perfect blend of tradition and technology — discover temples, sushi, and neon nightlife in Tokyo.",
+        image: "https://images.unsplash.com/photo-1568084680786-a84f91d1153c?w=800"
+      },
+      {
+        name: "Maldives",
+        country: "Island Nation",
+        price: 4000,
+        description: "Relax in paradise surrounded by turquoise waters, coral reefs, and white sandy beaches.",
+        image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800"
+      },
+      {
+        name: "New York",
+        country: "USA",
+        price: 3200,
+        description: "The city that never sleeps — explore landmarks like Times Square, Central Park, and Broadway.",
+        image: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800"
+      },
+      {
+        name: "London",
+        country: "UK",
+        price: 2800,
+        description: "Explore history and modernity combined in London — home to Big Ben, Buckingham Palace, and the Thames.",
+        image: "https://images.unsplash.com/photo-1528909514045-2fa4ac7a08ba?w=800"
+      }
+    ];
+
+    
+    function loadDestinations(data) {
+      const container = $("#destinationCards");
+      container.empty();
+      data.forEach(dest => {
+        const card = `
+          <div class="col-md-4 mb-4 destination-item">
+            <div class="card destination-card" data-name="${dest.name}">
+              <img src="${dest.image}" alt="${dest.name}">
+              <div class="card-body">
+                <h5 class="card-title">${dest.name} <span class="badge bg-info text-dark">${dest.country}</span></h5>
+                <p class="card-text">${dest.description.substring(0, 80)}...</p>
+                <p><strong>$${dest.price}</strong></p>
+                <button class="btn btn-outline-primary view-btn" data-name="${dest.name}">View Details</button>
+              </div>
+            </div>
+          </div>`;
+        container.append(card);
+      });
+    }
+
+  
+    function showDetails(name) {
+      const dest = destinations.find(d => d.name === name);
+      $("#destinationDetails").html(`
+        <img src="${dest.image}" class="img-fluid rounded mb-3">
+        <h4>${dest.name}</h4>
+        <p>${dest.description}</p>
+        <p><strong>Price:</strong> $${dest.price}</p>
+      `);
+      new bootstrap.Modal(document.getElementById("destinationModal")).show();
+    }
+
+   
+    $("#bookingForm").on("submit", function(e) {
+      e.preventDefault();
+      const dest = $("#destination").val().trim();
+      const date = $("#travelDate").val();
+      if (!dest || !date) {
+        alert("⚠️ Please select both destination and date!");
+        return;
+      }
+      $("html, body").animate({ scrollTop: $("#destinationsSection").offset().top }, 600);
+    });
+
+   
+    $("#budgetRange").on("input", function() {
+      $("#budgetValue").text($(this).val());
+    });
+
+  
+    $("#searchFilter").on("input", function() {
+      const query = $(this).val().toLowerCase();
+      $(".destination-item").each(function() {
+        const text = $(this).text().toLowerCase();
+        $(this).toggle(text.indexOf(query) > -1);
+      });
+    });
+
+    
+    $(document).on("click", ".view-btn", function() {
+      const name = $(this).data("name");
+      showDetails(name);
+    });
+
+    
+    $(document).ready(function() {
+      loadDestinations(destinations);
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
